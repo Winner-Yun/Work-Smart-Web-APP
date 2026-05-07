@@ -1,4 +1,5 @@
 import 'geofence.dart';
+import 'holiday.dart';
 import 'policy.dart';
 import 'telegram_config.dart';
 
@@ -10,6 +11,7 @@ class OfficeConfig {
   final Geofence geofence;
   final Policy policy;
   final TelegramConfig telegramConfig;
+  final List<Holiday> holidays;
 
   OfficeConfig({
     required this.officeId,
@@ -19,6 +21,7 @@ class OfficeConfig {
     required this.geofence,
     required this.policy,
     required this.telegramConfig,
+    this.holidays = const <Holiday>[],
   }) : departments = _normalizeDepartments(
          departments: departments,
          fallbackGroupName: groupName,
@@ -34,6 +37,16 @@ class OfficeConfig {
         ? rawGroupName
         : (parsedDepartments.isNotEmpty ? parsedDepartments.first : '');
 
+    final rawHolidays = json['holidays'] ?? [];
+    final parsedHolidays = <Holiday>[];
+    if (rawHolidays is List) {
+      for (final item in rawHolidays) {
+        if (item is Map<String, dynamic>) {
+          parsedHolidays.add(Holiday.fromJson(item));
+        }
+      }
+    }
+
     return OfficeConfig(
       officeId: json['office_id'] ?? '',
       officeName: json['office_name'] ?? '',
@@ -42,6 +55,7 @@ class OfficeConfig {
       geofence: Geofence.fromJson(json['geofence'] ?? {}),
       policy: Policy.fromJson(json['policy'] ?? {}),
       telegramConfig: TelegramConfig.fromJson(json['telegram_config'] ?? {}),
+      holidays: parsedHolidays,
     );
   }
 
@@ -53,6 +67,7 @@ class OfficeConfig {
     Geofence? geofence,
     Policy? policy,
     TelegramConfig? telegramConfig,
+    List<Holiday>? holidays,
   }) {
     return OfficeConfig(
       officeId: officeId ?? this.officeId,
@@ -62,6 +77,7 @@ class OfficeConfig {
       geofence: geofence ?? this.geofence,
       policy: policy ?? this.policy,
       telegramConfig: telegramConfig ?? this.telegramConfig,
+      holidays: holidays ?? this.holidays,
     );
   }
 
@@ -73,6 +89,7 @@ class OfficeConfig {
     'geofence': geofence.toJson(),
     'policy': policy.toJson(),
     'telegram_config': telegramConfig.toJson(),
+    'holidays': holidays.map((h) => h.toJson()).toList(),
   };
 
   static List<String> _parseDepartments({

@@ -3,7 +3,6 @@ class Geofence {
   final double lng;
   final int radiusMeters;
   final String addressLabel;
-
   Geofence({
     required this.lat,
     required this.lng,

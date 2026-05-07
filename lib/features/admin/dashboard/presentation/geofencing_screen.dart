@@ -739,6 +739,7 @@ class _GeofencingScreenState extends State<GeofencingScreen> {
       sickLeaveLimit: office.policy.sickLeaveLimit,
       botUsername: office.telegramConfig.botUsername,
       botLink: office.telegramConfig.botLink,
+      deadlineScanMinutes: office.policy.deadlineScanMinutes,
     );
 
     if (!mounted) return;
@@ -932,6 +933,7 @@ class _GeofencingScreenState extends State<GeofencingScreen> {
       initialLng: office.geofence.lng,
       initialRadiusMeters: office.geofence.radiusMeters,
       initialAddress: office.geofence.addressLabel,
+      initialDeadlineScanMinutes: office.policy.deadlineScanMinutes,
     );
   }
 
@@ -954,6 +956,7 @@ class _GeofencingScreenState extends State<GeofencingScreen> {
     double? initialLng,
     int? initialRadiusMeters,
     String? initialAddress,
+    int? initialDeadlineScanMinutes,
   }) {
     final formKey = GlobalKey<FormState>();
     final nameCtrl = TextEditingController(text: initialName);
@@ -1020,6 +1023,9 @@ class _GeofencingScreenState extends State<GeofencingScreen> {
 
     final botUsernameCtrl = TextEditingController(text: initialBotUsername);
     final botLinkCtrl = TextEditingController(text: initialBotLink);
+    final deadlineScanCtrl = TextEditingController(
+      text: (initialDeadlineScanMinutes ?? 60).toString(),
+    );
     double? selectedLat = initialLat;
     double? selectedLng = initialLng;
     String selectedAddress = (initialAddress ?? '').trim();
@@ -1760,6 +1766,110 @@ class _GeofencingScreenState extends State<GeofencingScreen> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: deadlineScanCtrl,
+                          onChanged: (_) => setDialogState(() {}),
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          decoration: InputDecoration(
+                            labelText: AppStrings.tr(
+                              'deadline_scan_time_label',
+                            ),
+                            hintText: '60',
+                            prefixIcon: const Icon(Icons.schedule),
+                            prefixIconColor: colorScheme.primary,
+                            suffixText: AppStrings.tr('minutes_unit'),
+                            filled: true,
+                            fillColor: modernFillColor,
+                            border: defaultOutlineBorder,
+                            enabledBorder: defaultOutlineBorder,
+                            focusedBorder: focusedOutlineBorder,
+                            errorBorder: errorOutlineBorder,
+                            focusedErrorBorder: errorOutlineBorder,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 18,
+                            ),
+                          ),
+                          validator: (v) {
+                            final raw = v?.trim() ?? '';
+                            if (raw.isEmpty) {
+                              return AppStrings.tr(
+                                'deadline_scan_time_required',
+                              );
+                            }
+                            final value = int.tryParse(raw);
+                            if (value == null || value <= 0) {
+                              return AppStrings.tr(
+                                'deadline_scan_time_invalid',
+                              );
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.schedule,
+                              size: 14,
+                              color:
+                                  _getDeadlineScanStartPreview(
+                                        checkOut: checkOutCtrl.text,
+                                        deadlineMinutes:
+                                            int.tryParse(
+                                              deadlineScanCtrl.text.trim(),
+                                            ) ??
+                                            0,
+                                      ) ==
+                                      null
+                                  ? colorScheme.error
+                                  : colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                _getDeadlineScanStartPreview(
+                                          checkOut: checkOutCtrl.text,
+                                          deadlineMinutes:
+                                              int.tryParse(
+                                                deadlineScanCtrl.text.trim(),
+                                              ) ??
+                                              0,
+                                        ) ==
+                                        null
+                                    ? (deadlineScanCtrl.text.trim().isEmpty
+                                          ? AppStrings.tr(
+                                              'deadline_scan_time_required',
+                                            )
+                                          : AppStrings.tr(
+                                              'check_out_time_required',
+                                            ))
+                                    : '${AppStrings.tr('deadline_scan_starts_at')}: ${_getDeadlineScanStartPreview(checkOut: checkOutCtrl.text, deadlineMinutes: int.tryParse(deadlineScanCtrl.text.trim()) ?? 0)}',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color:
+                                          _getDeadlineScanStartPreview(
+                                                checkOut: checkOutCtrl.text,
+                                                deadlineMinutes:
+                                                    int.tryParse(
+                                                      deadlineScanCtrl.text
+                                                          .trim(),
+                                                    ) ??
+                                                    0,
+                                              ) ==
+                                              null
+                                          ? colorScheme.error
+                                          : colorScheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
 
                         const SizedBox(height: 16),
                         Row(
@@ -2169,6 +2279,9 @@ class _GeofencingScreenState extends State<GeofencingScreen> {
                             ),
                             botUsername: botUsernameCtrl.text.trim(),
                             botLink: botLinkCtrl.text.trim(),
+                            deadlineScanMinutes: int.parse(
+                              deadlineScanCtrl.text.trim(),
+                            ),
                           );
                         } else if (isAddingDepartmentToExistingOffice) {
                           await _controller.addDepartmentToOffice(
@@ -2200,6 +2313,9 @@ class _GeofencingScreenState extends State<GeofencingScreen> {
                             ),
                             botUsername: botUsernameCtrl.text.trim(),
                             botLink: botLinkCtrl.text.trim(),
+                            deadlineScanMinutes: int.parse(
+                              deadlineScanCtrl.text.trim(),
+                            ),
                           );
                         }
                         if (!context.mounted) return;
@@ -2547,6 +2663,28 @@ class _GeofencingScreenState extends State<GeofencingScreen> {
     return _formatTimeOfDay12Hour(previewTime);
   }
 
+  String? _getDeadlineScanStartPreview({
+    required String checkOut,
+    required int deadlineMinutes,
+  }) {
+    final checkOutTime = _parseTimeOfDay(checkOut);
+    if (checkOutTime == null) {
+      return null;
+    }
+
+    final totalMinutes =
+        (checkOutTime.hour * 60 + checkOutTime.minute) + deadlineMinutes;
+    if (totalMinutes >= 24 * 60) {
+      return null;
+    }
+
+    final previewTime = TimeOfDay(
+      hour: totalMinutes ~/ 60,
+      minute: totalMinutes % 60,
+    );
+    return _formatTimeOfDay12Hour(previewTime);
+  }
+
   Widget _buildOfficeMetaInfo(OfficeConfig office) {
     final policy = office.policy;
     final telegram = office.telegramConfig;
@@ -2599,6 +2737,11 @@ class _GeofencingScreenState extends State<GeofencingScreen> {
                 Icons.timer_outlined,
                 '${AppStrings.tr('checkout_scan_allow_time')} ${policy.checkOutScanAllowMinutes}m',
               ),
+              if (office.policy.deadlineScanMinutes > 0)
+                infoChip(
+                  Icons.schedule,
+                  '${AppStrings.tr('deadline_scan_starts_at')} ${_getDeadlineScanStartPreview(checkOut: office.policy.checkOutEnd, deadlineMinutes: office.policy.deadlineScanMinutes) ?? ''}',
+                ),
               infoChip(
                 Icons.beach_access_outlined,
                 '${AppStrings.tr('annual_label')} ${policy.annualLeaveLimit}',

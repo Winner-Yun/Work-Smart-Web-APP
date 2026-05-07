@@ -668,6 +668,8 @@ class AppStrings {
       'search_and_filter_title': 'Search & Filter',
       'save_changes': 'Save Changes',
       'cancel': 'Cancel',
+      'add': 'Add',
+      'remove': 'Remove',
       'confirm_deletion_title': 'Confirm Deletion',
       'delete_user_confirm_message':
           'Are you sure you want to remove this user? This profile and all associated data will be lost.',
@@ -741,6 +743,32 @@ class AppStrings {
       'checkout_scan_allow_must_before_checkout':
           'Selected scan time must be earlier than check-out time',
       'checkout_scan_start_at': 'Scan starts at',
+      'deadline_scan_time_label': 'Deadline Scan Time (After Check-out End)',
+      'deadline_scan_time_required': 'Deadline scan time is required',
+      'deadline_scan_time_invalid':
+          'Please enter a valid positive minute value',
+      'deadline_scan_time_must_after_late':
+          'Deadline scan time must be greater than late buffer time',
+      'deadline_scan_starts_at': 'Must scan by',
+      'minutes_unit': 'min',
+      // --- Holidays/Free Days ---
+      'holidays_menu': 'Holidays',
+      'holidays_title': 'Office Holidays',
+      'add_holiday': 'Add Holiday',
+      'remove_holiday': 'Remove Holiday',
+      'holiday_date': 'Holiday Date',
+      'holiday_description': 'Description',
+
+      'holiday_date_required': 'Please select a date',
+      'holiday_description_required': 'Please enter a description',
+      'holiday_already_exists': 'This date is already marked as a holiday',
+      'holiday_added_success': 'Holiday added successfully',
+      'holiday_updated_success': 'Holiday updated successfully',
+      'holiday_removed_success': 'Holiday removed successfully',
+      'no_holidays': 'No holidays added yet',
+      'confirm_remove_holiday': 'Remove this holiday?',
+      'holiday_list': 'Holiday List',
+      'date_unit': 'Date',
       'late_consider_time': 'Consider Late Time',
       'late_consider_5': '5 min after check-in start',
       'late_consider_15': '15 min after check-in start',
@@ -1437,6 +1465,8 @@ class AppStrings {
       'new_status': 'ស្ថានភាពថ្មី',
       'save_changes': 'រក្សាទុកការផ្លាស់ប្តូរ',
       'cancel': 'បោះបង់',
+      'add': 'បន្ថែម',
+      'remove': 'លុប',
       'confirm_deletion_title': 'បញ្ជាក់ការលុប',
       'delete_user_confirm_message':
           'តើអ្នកប្រាកដថាចង់លុបអ្នកប្រើប្រាស់នេះមែនទេ? ប្រវត្តិរូប និងទិន្នន័យពាក់ព័ន្ធទាំងអស់នឹងបាត់បង់។',
@@ -1510,6 +1540,32 @@ class AppStrings {
       'checkout_scan_allow_must_before_checkout':
           'ពេលស្កេនចេញត្រូវតែមុនម៉ោងចេញបញ្ចប់',
       'checkout_scan_start_at': 'អាចស្កេនចាប់ពីម៉ោង',
+      'deadline_scan_time_label':
+          'ពេលកំណត់អតិបរមាក្នុងការស្កេន (បន្ទាប់ពីម៉ោងចេញបញ្ចប់)',
+      'deadline_scan_time_required': 'ត្រូវបញ្ចូលពេលកំណត់អតិបរមាក្នុងការស្កេន',
+      'deadline_scan_time_invalid': 'សូមបញ្ចូលចំនួននាទីវិជ្ជមានដែលត្រឹមត្រូវ',
+      'deadline_scan_time_must_after_late':
+          'ពេលកំណត់អតិបរមាក្នុងការស្កេនត្រូវតែធំជាងពេលមកយឺត',
+      'deadline_scan_starts_at': 'ត្រូវស្កេនត្រឹមម៉ោង',
+      'minutes_unit': 'នាទី',
+      // --- Holidays/Free Days (Khmer) ---
+      'holidays_menu': 'ថ្ងៃឈប់សម្រាក',
+      'holidays_title': 'ថ្ងៃឈប់សម្រាកការិយាល័យ',
+      'add_holiday': 'បន្ថែមថ្ងៃឈប់សម្រាក',
+      'remove_holiday': 'លុបថ្ងៃឈប់សម្រាក',
+      'holiday_date': 'ថ្ងៃឈប់សម្រាក',
+      'holiday_description': 'ការពិពណ៌នា',
+
+      'holiday_date_required': 'សូមជ្រើសរើសថ្ងៃ',
+      'holiday_description_required': 'សូមបញ្ចូលការពិពណ៌នា',
+      'holiday_already_exists': 'ថ្ងៃនេះត្រូវបានសម្គាល់ថាជាថ្ងៃឈលួនរួចហើយ',
+      'holiday_added_success': 'បានបន្ថែមថ្ងៃឈលួនដោយជោគជ័យ',
+      'holiday_updated_success': 'បានកែប្រែថ្ងៃឈលួនដោយជោគជ័យ',
+      'holiday_removed_success': 'បានលុបថ្ងៃឈលួនដោយជោគជ័យ',
+      'no_holidays': 'មិនមានថ្ងៃឈលួនដែលបានបន្ថែមឡើយ',
+      'confirm_remove_holiday': 'លុបថ្ងៃឈលួននេះ?',
+      'holiday_list': 'បញ្ជីថ្ងៃឈលួន',
+      'date_unit': 'ថ្ងៃ',
       'late_consider_time': 'ពេលកំណត់មកយឺត',
       'late_consider_5': '5 នាទី បន្ទាប់ពីម៉ោងចូល',
       'late_consider_15': '15 នាទី បន្ទាប់ពីម៉ោងចូល',

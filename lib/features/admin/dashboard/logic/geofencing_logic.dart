@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_worksmart_mobile_app/core/util/database/realtime_data_controller.dart';
 import 'package:flutter_worksmart_mobile_app/features/admin/dashboard/logic/admin_dashboard_logic.dart';
 import 'package:flutter_worksmart_mobile_app/shared/model/office_model/geofence.dart';
+import 'package:flutter_worksmart_mobile_app/shared/model/office_model/holiday.dart';
 import 'package:flutter_worksmart_mobile_app/shared/model/office_model/office_config.dart';
 import 'package:flutter_worksmart_mobile_app/shared/model/office_model/policy.dart';
 import 'package:flutter_worksmart_mobile_app/shared/model/office_model/telegram_config.dart';
@@ -288,6 +289,7 @@ class GeofencingController extends ChangeNotifier {
     required int sickLeaveLimit,
     required String botUsername,
     required String botLink,
+    int? deadlineScanMinutes,
   }) async {
     try {
       final normalizedOfficeName = officeName.trim();
@@ -316,6 +318,7 @@ class GeofencingController extends ChangeNotifier {
           checkInStart: checkInStart,
           checkOutEnd: checkOutEnd,
           lateBufferMinutes: normalizedLateBufferMinutes,
+          deadlineScanMinutes: deadlineScanMinutes ?? 0,
           checkOutScanAllowMinutes: normalizedAllowMinutes,
           annualLeaveLimit: annualLeaveLimit,
           sickLeaveLimit: sickLeaveLimit,
@@ -472,6 +475,7 @@ class GeofencingController extends ChangeNotifier {
     required int sickLeaveLimit,
     required String botUsername,
     required String botLink,
+    int? deadlineScanMinutes,
   }) async {
     try {
       final normalizedOfficeName = newName.trim();
@@ -552,6 +556,9 @@ class GeofencingController extends ChangeNotifier {
             checkInStart: checkInStart,
             checkOutEnd: checkOutEnd,
             lateBufferMinutes: normalizedLateBufferMinutes,
+            deadlineScanMinutes:
+                deadlineScanMinutes ??
+                existingOffice.policy.deadlineScanMinutes,
             checkOutScanAllowMinutes: normalizedAllowMinutes,
             annualLeaveLimit: annualLeaveLimit,
             sickLeaveLimit: sickLeaveLimit,
@@ -638,6 +645,136 @@ class GeofencingController extends ChangeNotifier {
     } catch (_) {
       rethrow;
     }
+  }
+
+  Future<void> addHolidayToOffice({
+    required String officeId,
+    required String dateString,
+    String? description,
+  }) async {
+    try {
+      final index = _allOffices.indexWhere((o) => o.officeId == officeId);
+      if (index != -1) {
+        final existingOffice = _allOffices[index];
+        final newHoliday = Holiday(
+          dateString: dateString,
+          description: description,
+        );
+
+        // Avoid duplicates
+        final holidays = <Holiday>{
+          ...existingOffice.holidays,
+          newHoliday,
+        }.toList();
+        holidays.sort((a, b) => a.dateString.compareTo(b.dateString));
+
+        _allOffices[index] = existingOffice.copyWith(holidays: holidays);
+
+        if (_selectedOfficeId == officeId) {
+          _selectedOffice = _allOffices[index];
+        }
+
+        await _realtimeDataController.upsertOfficeConnection(
+          _allOffices[index].toJson(),
+          officeId: officeId,
+        );
+        notifyListeners();
+      }
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<void> removeHolidayFromOffice({
+    required String officeId,
+    required String dateString,
+  }) async {
+    try {
+      final index = _allOffices.indexWhere((o) => o.officeId == officeId);
+      if (index != -1) {
+        final existingOffice = _allOffices[index];
+        final updatedHolidays = existingOffice.holidays
+            .where((h) => h.dateString != dateString)
+            .toList();
+
+        _allOffices[index] = existingOffice.copyWith(holidays: updatedHolidays);
+
+        if (_selectedOfficeId == officeId) {
+          _selectedOffice = _allOffices[index];
+        }
+
+        await _realtimeDataController.upsertOfficeConnection(
+          _allOffices[index].toJson(),
+          officeId: officeId,
+        );
+        notifyListeners();
+      }
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  Future<void> updateHolidayInOffice({
+    required String officeId,
+    required String oldDateString,
+    required String newDateString,
+    required String description,
+  }) async {
+    try {
+      final index = _allOffices.indexWhere((o) => o.officeId == officeId);
+      if (index != -1) {
+        final existingOffice = _allOffices[index];
+        final updatedHolidays = existingOffice.holidays
+            .where((h) => h.dateString != oldDateString)
+            .toList();
+
+        updatedHolidays.add(
+          Holiday(dateString: newDateString, description: description),
+        );
+        updatedHolidays.sort((a, b) => a.dateString.compareTo(b.dateString));
+
+        _allOffices[index] = existingOffice.copyWith(holidays: updatedHolidays);
+
+        if (_selectedOfficeId == officeId) {
+          _selectedOffice = _allOffices[index];
+        }
+
+        await _realtimeDataController.upsertOfficeConnection(
+          _allOffices[index].toJson(),
+          officeId: officeId,
+        );
+        notifyListeners();
+      }
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  List<Holiday> getHolidaysForOffice(String officeId) {
+    final office = _allOffices.firstWhere(
+      (o) => o.officeId == officeId,
+      orElse: () => OfficeConfig(
+        officeId: '',
+        officeName: '',
+        groupName: '',
+        geofence: Geofence(lat: 0, lng: 0, radiusMeters: 0, addressLabel: ''),
+        policy: Policy(
+          checkInStart: '',
+          checkOutEnd: '',
+          lateBufferMinutes: 0,
+          deadlineScanMinutes: 0,
+          checkOutScanAllowMinutes: 0,
+          annualLeaveLimit: 0,
+          sickLeaveLimit: 0,
+        ),
+        telegramConfig: TelegramConfig(
+          botUsername: '',
+          botLink: '',
+          qrCodeData: '',
+        ),
+      ),
+    );
+    return office.holidays;
   }
 
   @override
